@@ -20,8 +20,9 @@ export async function generateMetadata(props: EventPageProps): Promise<Metadata>
   const event = getEvent(slug)
   if (!event) return {}
   return {
-    title: `${event.title} | AWS Cloud Club CHARUSAT`,
+    title: `${event.title} | AWS SBG CHARUSAT`,
     description: `${event.tagline}. ${event.description[0]}`,
+    alternates: { canonical: `/events/${event.slug}` },
     openGraph: { images: [event.cover] },
   }
 }

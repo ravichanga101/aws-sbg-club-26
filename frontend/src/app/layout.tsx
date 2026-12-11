@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import SmoothScrollProvider from "@/components/providers/SmoothScrollProvider";
+import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const geistSans = localFont({
   src: "./fonts/Geist-Variable.woff2",
@@ -44,8 +45,54 @@ const doto = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "AWS Cloud Club CHARUSAT | Student Builder Group",
-  description: "Official Website for AWS Cloud Club at CHARUSAT University. Empowering student builders with cloud technology, workshops, and innovation.",
+  metadataBase: new URL(SITE_URL),
+  title: "AWS SBG CHARUSAT | AWS Student Builder Group",
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  // Event pages override this with their own URL.
+  alternates: { canonical: "/" },
+  icons: { icon: "/logo.png", apple: "/logo.png" },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    siteName: SITE_NAME,
+    images: [OG_IMAGE],
+  },
+  twitter: { card: "summary_large_image" },
+  // Set GOOGLE_SITE_VERIFICATION in Vercel to verify the site in Google Search Console.
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
+};
+
+// Tells search engines the names this club is known by and its official profiles.
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      name: SITE_NAME,
+      alternateName: ["AWS Student Builder Group CHARUSAT", "AWS Cloud Club CHARUSAT"],
+      url: SITE_URL,
+    },
+    {
+      "@type": "Organization",
+      name: "AWS Student Builder Group CHARUSAT",
+      alternateName: [SITE_NAME, "AWS Cloud Club CHARUSAT"],
+      url: SITE_URL,
+      logo: `${SITE_URL}/logo.png`,
+      email: "awssbg@charusat.ac.in",
+      description: SITE_DESCRIPTION,
+      parentOrganization: {
+        "@type": "CollegeOrUniversity",
+        name: "Charotar University of Science and Technology (CHARUSAT)",
+        url: "https://www.charusat.ac.in/",
+      },
+      sameAs: [
+        "https://www.meetup.com/aws-sbg-at-charotar-university-of-science-and-technology/",
+        "https://www.linkedin.com/company/asc-charusat/",
+        "https://www.instagram.com/awssbg_charusat/",
+      ],
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -64,6 +111,10 @@ export default function RootLayout({
         suppressHydrationWarning
         className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} ${silkscreen.variable} ${doto.variable} antialiased bg-[#0b0f19] text-slate-100 min-h-screen`}
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
         <SmoothScrollProvider>
           {children}
         </SmoothScrollProvider>
