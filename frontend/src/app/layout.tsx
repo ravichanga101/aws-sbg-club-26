@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import SmoothScrollProvider from "@/components/providers/SmoothScrollProvider";
-import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { OG_IMAGE, SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const geistSans = localFont({
   src: "./fonts/Geist-Variable.woff2",
@@ -46,8 +46,9 @@ const doto = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "AWS SBG CHARUSAT | AWS Student Builder Group",
+  title: "AWS SBG CHARUSAT | AWS Club & Student Builder Group",
   description: SITE_DESCRIPTION,
+  keywords: SITE_KEYWORDS,
   applicationName: SITE_NAME,
   // Event pages override this with their own URL.
   alternates: { canonical: "/" },
@@ -70,13 +71,13 @@ const structuredData = {
     {
       "@type": "WebSite",
       name: SITE_NAME,
-      alternateName: ["AWS Student Builder Group CHARUSAT", "AWS Cloud Club CHARUSAT"],
+      alternateName: ["AWS Student Builder Group CHARUSAT", "AWS Cloud Club CHARUSAT", "AWS Club CHARUSAT"],
       url: SITE_URL,
     },
     {
       "@type": "Organization",
       name: "AWS Student Builder Group CHARUSAT",
-      alternateName: [SITE_NAME, "AWS Cloud Club CHARUSAT"],
+      alternateName: [SITE_NAME, "AWS Cloud Club CHARUSAT", "AWS Club CHARUSAT"],
       url: SITE_URL,
       logo: `${SITE_URL}/logo.png`,
       email: "awssbg@charusat.ac.in",
