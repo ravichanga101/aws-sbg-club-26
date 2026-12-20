@@ -2,9 +2,12 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { CobeGlobe } from "@/components/ui/cobe-globe";
+import dynamic from "next/dynamic";
+import { LazyOnView } from "@/components/ui/LazyOnView";
 import { Highlight } from "@/components/ui/hero-highlight";
 import { ChevronDown, Check, AlertCircle } from "lucide-react";
+
+const CobeGlobe = dynamic(() => import("@/components/ui/cobe-globe").then((m) => m.CobeGlobe), { ssr: false });
 
 // Subject options ─
 const SUBJECT_OPTIONS = [
@@ -290,8 +293,8 @@ export function ContactSection() {
 
       {/* Subtle radial glow background */}
       <div className="pointer-events-none absolute inset-0 z-0">
-        <div className="absolute left-1/4 top-1/3 w-[600px] h-[600px] rounded-full bg-emerald-500/[0.04] blur-[100px]" />
-        <div className="absolute right-1/4 bottom-1/4 w-[400px] h-[400px] rounded-full bg-indigo-500/[0.04] blur-[80px]" />
+        <div className="hidden md:block absolute left-1/4 top-1/3 w-[600px] h-[600px] rounded-full bg-emerald-500/[0.04] blur-[100px]" />
+        <div className="hidden md:block absolute right-1/4 bottom-1/4 w-[400px] h-[400px] rounded-full bg-indigo-500/[0.04] blur-[80px]" />
       </div>
 
       {/* Section header */}
@@ -326,7 +329,9 @@ export function ContactSection() {
           transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
           className="w-full flex items-center justify-center"
         >
-          <CobeGlobe className="w-full max-w-[480px]" />
+          <LazyOnView className="aspect-square w-full max-w-[480px]">
+            <CobeGlobe className="w-full max-w-[480px]" />
+          </LazyOnView>
         </motion.div>
 
         {/* ── RIGHT: Contact Form ── */}

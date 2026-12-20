@@ -87,7 +87,7 @@ export const STUDENT_LEADERSHIP: StudentLeader[] = [
     badges: ["AWS Cloud Captain", "Chapter Lead"],
     department: "DEPSTAR-CSE",
     initials: "DP",
-    image: "/team/Diya_Group_Leader.png",
+    image: "/team/Diya_Group_Leader.jpg",
     imagePosition: "center 38%",
     bio: "Leads the AWS Student Builder Group at CHARUSAT. Sets the semester roadmap, coordinates founding student teams, and acts as the official liaison to AWS Student Programs.",
     socials: {
@@ -111,7 +111,7 @@ export const FOUNDING_DIVISIONS: Division[] = [
         role: "Cloud Team",
         department: "DEPSTAR - CSE",
         initials: "BR",
-        image: "/team/Bhargav_Rakholiya.png",
+        image: "/team/Bhargav_Rakholiya.jpg",
         specialty: "AWS Architecture & Security",
         socials: {
           linkedin: "http://www.linkedin.com/in/bhargav-rakholiya",
@@ -181,7 +181,7 @@ export const FOUNDING_DIVISIONS: Division[] = [
         role: "Web Team",
         department: "CSPIT - CE",
         initials: "VB",
-        image: "/team/Vedant Bhatt_Web_Team.png",
+        image: "/team/Vedant Bhatt_Web_Team.jpg",
         specialty: "Frontend Systems & UI Engineering",
         socials: {
           linkedin: "http://www.linkedin.com/in/vedantbhattce",
@@ -203,7 +203,7 @@ export const FOUNDING_DIVISIONS: Division[] = [
         role: "Creative Team",
         department: "CSPIT - AIML",
         initials: "JS",
-        image: "/team/jiya sadaria.png",
+        image: "/team/jiya sadaria.jpg",
         specialty: "Visual Identity & Brand Systems",
         socials: {
           linkedin: "www.linkedin.com/in/ jiya-sadaria-a76370311",
@@ -250,7 +250,7 @@ export const FOUNDING_DIVISIONS: Division[] = [
         role: "Community Team",
         department: "DEPSTAR - IT",
         initials: "JV",
-        image: "/team/Jeet_Vadhia.png",
+        image: "/team/Jeet_Vadhia.jpg",
         specialty: "Campus Outreach",
         socials: {
           linkedin: "https://www.linkedin.com/in/jeet-vadhia/",
@@ -275,7 +275,7 @@ export const FOUNDING_DIVISIONS: Division[] = [
         role: "Community Team",
         department: "CSPIT - CSE",
         initials: "DV",
-        image: "/team/Dhanya_Vala_Community_Team.png",
+        image: "/team/Dhanya_Vala_Community_Team.jpg",
         specialty: "Peer Networking & Support",
         socials: {
           linkedin:
@@ -301,7 +301,7 @@ export const FOUNDING_DIVISIONS: Division[] = [
         role: "Community Team",
         department: "DEPSTAR - CSE",
         initials: "KS",
-        image: "/team/Kavya shah-communityteam.png",
+        image: "/team/Kavya shah-communityteam.jpg",
         specialty: "Engagement & Member Relations",
         socials: {
           linkedin:

@@ -322,7 +322,7 @@ export function TeamSection() {
 
       {/* Background Subtle Ambience */}
       <div className="pointer-events-none absolute inset-0 z-0">
-        <div className="absolute left-1/2 top-20 -translate-x-1/2 w-[700px] h-[350px] rounded-full bg-purple-900/[0.04] blur-[140px]" />
+        <div className="hidden md:block absolute left-1/2 top-20 -translate-x-1/2 w-[700px] h-[350px] rounded-full bg-purple-900/[0.04] blur-[140px]" />
       </div>
 
       {/* Section Header */}
