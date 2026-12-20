@@ -8,6 +8,8 @@ import { ArrowUpRight, CalendarClock, CalendarDays, MapPin, Video } from "lucide
 import { MotionCarousel } from "@/components/animate-ui/components/community/motion-carousel"
 import { formatEventDate, isOngoing, splitEvents, type ClubEvent } from "@/data/events"
 import { Highlight } from "@/components/ui/hero-highlight"
+import { EventCountdown } from "@/components/ui/EventCountdown"
+import { EventRegistration } from "@/components/ui/EventRegistration"
 import { cn } from "@/lib/utils"
 
 type Filter = "upcoming" | "ongoing" | "past"
@@ -93,7 +95,7 @@ function FilterTabs({
             {selected && (
               <motion.span
                 layoutId={`${idPrefix}-active-pill`}
-                className="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-[#00e676] via-emerald-400 to-teal-400"
+                className="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-emerald-300/85 via-emerald-300/85 to-teal-300/85"
                 transition={{ type: "spring", stiffness: 380, damping: 32 }}
               />
             )}
@@ -116,7 +118,7 @@ function FilterTabs({
 
 function FeaturedEventCard({ event }: { event: ClubEvent }) {
   return (
-    <article className="group relative overflow-hidden rounded-3xl border border-white/[0.08] bg-gradient-to-br from-white/[0.05] via-white/[0.02] to-transparent shadow-[0_0_60px_rgba(0,0,0,0.4)] transition-[border-color,box-shadow] duration-300 hover:border-emerald-500/30 hover:shadow-[0_0_50px_-12px_rgba(0,230,118,0.4)]">
+    <article className="group relative overflow-hidden rounded-3xl border border-white/[0.08] bg-gradient-to-br from-white/[0.05] via-white/[0.02] to-transparent shadow-[0_0_60px_rgba(0,0,0,0.4)] transition-[border-color,box-shadow] duration-300 hover:border-emerald-500/30 hover:shadow-[0_0_40px_-14px_rgba(0,230,118,0.15)]">
       <div className="absolute top-0 left-10 right-10 z-10 h-px bg-gradient-to-r from-transparent via-emerald-400/60 to-transparent" />
       <div className="grid lg:grid-cols-[1.35fr_1fr]">
         <div className="relative aspect-[16/10] lg:aspect-auto lg:min-h-[420px] overflow-hidden bg-[#0b0f19]">
@@ -131,8 +133,8 @@ function FeaturedEventCard({ event }: { event: ClubEvent }) {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0d121f]/80 via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-[#0d121f]/60" />
           <div className="absolute left-5 top-5 flex gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#00e676] text-[#0b0f19]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#0b0f19] animate-pulse motion-reduce:animate-none" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-300/85 text-[#0b0f19]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#0b0f19]" aria-hidden="true" />
               {isOngoing(event) ? "Ongoing" : "Upcoming"}
             </span>
             <CategoryPill>{event.category}</CategoryPill>
@@ -142,22 +144,13 @@ function FeaturedEventCard({ event }: { event: ClubEvent }) {
         <div className="flex flex-col justify-center gap-5 p-6 sm:p-10">
           <div className="space-y-2">
             <h3 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">{event.title}</h3>
-            <p className="text-base sm:text-lg font-medium text-emerald-300">{event.tagline}</p>
+            <p className="text-base sm:text-lg font-medium text-emerald-300/80">{event.tagline}</p>
           </div>
           <EventMeta event={event} />
           <p className="text-slate-400 leading-relaxed">{event.description[0]}</p>
+          <EventCountdown event={event} compact />
           <div className="flex flex-wrap gap-3 pt-1">
-            {event.registerUrl && (
-              <a
-                href={event.registerUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`inline-flex min-h-11 items-center gap-2 rounded-full bg-[#00e676] px-6 font-semibold text-[#0b0f19] transition-colors duration-200 hover:bg-emerald-400 ${focusRing}`}
-              >
-                Register now
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-            )}
+            <EventRegistration event={event} variant="card" />
             <Link
               href={`/events/${event.slug}`}
               className={`inline-flex min-h-11 items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.03] px-6 font-semibold text-white transition-colors duration-200 hover:border-emerald-500/40 hover:text-[#00e676] ${focusRing}`}
@@ -323,7 +316,7 @@ export function EventsSection() {
             EVENTS
           </span>
           <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mt-2 leading-tight">
-            Upcoming <Highlight className="text-white bg-gradient-to-r from-emerald-500/30 via-[#00e676]/30 to-teal-400/30">Events</Highlight>
+            Upcoming <Highlight className="text-white bg-gradient-to-r from-emerald-500/15 via-emerald-400/15 to-teal-400/15">Events</Highlight>
           </h2>
         </div>
 
@@ -400,7 +393,7 @@ export function EventsSection() {
               {/* Dynamic Past Events Atmospheric Background Blend */}
               <div className="pointer-events-none absolute -inset-x-8 -inset-y-12 -z-10 overflow-hidden rounded-3xl">
                 {/* 1. Overhead Ambient Spotlight Beam */}
-                <div className="absolute left-1/2 -top-24 -translate-x-1/2 w-[600px] h-[350px] bg-gradient-to-b from-emerald-400/[0.12] via-teal-500/[0.04] to-transparent blur-[80px] rounded-full" />
+                <div className="absolute left-1/2 -top-24 -translate-x-1/2 w-[600px] h-[350px] bg-gradient-to-b from-emerald-400/[0.06] via-teal-500/[0.02] to-transparent blur-[80px] rounded-full" />
                 
                 {/* 2. Cyber Horizon Glow */}
                 <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-emerald-950/20 via-transparent to-transparent" />

@@ -24,6 +24,17 @@ export type Organizer = {
   role: string
 }
 
+export type RegisterLink = {
+  label: string
+  url: string
+}
+
+export type Contact = {
+  name: string
+  /** Shown as written, e.g. "+91 63540 07549". The tel: link is derived from it. */
+  phone: string
+}
+
 export type ClubEvent = {
   /** URL slug → /events/<slug> */
   slug: string
@@ -42,6 +53,8 @@ export type ClubEvent = {
   venue?: string
   category: string
   cover: string
+  /** Optional wide background for the event page header. Use it when `cover` is a poster that looks bad stretched full-width. */
+  heroImage?: string
   /** CSS object-position for the cover image, e.g. "center 30%". */
   coverPosition?: string
   poster?: string
@@ -53,6 +66,20 @@ export type ClubEvent = {
   gallery: string[]
   /** Registration link — shown as the primary CTA for upcoming events. */
   registerUrl?: string
+  /** Several registration links (e.g. form + Meetup). Used instead of `registerUrl` when set. */
+  registerLinks?: RegisterLink[]
+  /** Short note shown under the registration buttons. */
+  registrationNote?: string
+  /** ISO date-time with offset, e.g. "2026-12-23T09:30:00+05:30". After it, the buttons turn into "Registration closed". */
+  registrationDeadline?: string
+  /** ISO date-time with offset. Used by the countdown after registration closes. */
+  eventStart?: string
+  /** People students can call or message about this event. */
+  contacts?: Contact[]
+  /** Extra posters shown in full (not cropped) on the event page. */
+  posters?: string[]
+  /** Preferred for the floating "Next Event" toast while it is upcoming or ongoing. */
+  featured?: boolean
 }
 
 const ORGANIZERS_2026: Organizer[] = [
@@ -62,6 +89,77 @@ const ORGANIZERS_2026: Organizer[] = [
 ]
 
 export const EVENTS: ClubEvent[] = [
+  {
+    slug: "cloudpulse-26",
+    title: "CloudPulse '26",
+    tagline: "Got an idea? We've got a stage.",
+    startDate: "2026-12-29",
+    date: "2026-12-30",
+    dateLabel: "29 – 30 Dec 2026 (2 days)",
+    time: "9:30 AM onwards (both days)",
+    eventStart: "2026-12-29T09:30:00+05:30",
+    mode: "In-person",
+    venue: "CHARUSAT, Changa, Gujarat",
+    category: "Cloud Innovation",
+    cover: "/CloudPulse 26/cover.jpg",
+    coverPosition: "center top",
+    heroImage: "/CloudPulse 26/hero-bg.jpg",
+    poster: "/CloudPulse 26/day1-cloud-project-showcase.jpg",
+    posters: [
+      "/CloudPulse 26/build-demo-defend-prizes.jpg",
+      "/CloudPulse 26/day2-keynote-seminar.jpg",
+      "/CloudPulse 26/all-this-for-rs-50.jpg",
+    ],
+    featured: true,
+    description: [
+      "CloudPulse '26 is a two-day cloud innovation experience by AWS Student Builder Group CHARUSAT. You don't need a finished product to take part — an idea with potential is enough.",
+      "Day 1 (29 Dec) is the Cloud Project Showcase: shortlisted participants present their project, prototype, architecture or proposed solution to an evaluation panel of Ashwin Sharma (AWS Community Builder), Diya Prajapati (Group Leader, AWS SBG CHARUSAT) and the AWS SBG Cloud Technical Team. Day 2 (30 Dec) is Beyond the Cloud: a keynote and cloud technical seminar by Dr. Sandip Kumar Patel (AWS Community Builder).",
+      "You can apply with an innovative idea, a cloud architecture or technical blueprint, an early-stage prototype, a project under development, or a proposed AWS solution to a real-world problem.",
+      "Registration is open to all currently enrolled CHARUSAT students, individually or in teams of up to 2. The fee is ₹50 per participant (₹100 for a team of two). Capacity is limited to 80 participants, first come first served, and registration may close earlier once all slots are filled.",
+      "Not every submission reaches the live showcase. Up to 20 projects are shortlisted for Day 1 based on innovation, feasibility, technical approach, architecture and overall potential, and shortlisted participants are notified with further instructions. All registered teams are invited to Day 2, and attendance is mandatory.",
+    ],
+    highlights: [
+      "Cash prizes worth ₹10,000 — ₹5,000, ₹3,000 and ₹2,000 for the top three",
+      "Up to 20 projects shortlisted from 80 participants for the Day 1 live showcase",
+      "Present to an expert panel and get feedback on your architecture",
+      "Day 2 keynote and cloud technical seminar by an AWS Community Builder",
+      "Exclusive giveaways and food for every registered team on Day 2",
+      "Winner announcement and felicitation of the top three projects",
+      "Track 1 · Generative AI & Agentic AI (Amazon Bedrock, SageMaker, Amazon Q)",
+      "Track 2 · Serverless & Cloud-Native (Lambda, API Gateway, Amplify, DynamoDB)",
+      "Track 3 · Cloud Security, DevOps & IaC (IAM, Terraform, CloudFormation, ECS, EKS)",
+      "Track 4 · Data Engineering, Analytics & IoT (Glue, Kinesis, Redshift, IoT Core)",
+      "Track 5 · Open Innovation on AWS — real-world challenges",
+    ],
+    tags: ["CloudPulse26", "Project Showcase", "AWS", "Cloud Innovation", "Keynote"],
+    speakers: [
+      {
+        name: "Ashwin Sharma",
+        title: "AWS Community Builder · Day 1 Evaluation Panel",
+        image: "/CloudPulse 26/ashwin-sharma.jpg",
+      },
+      {
+        name: "Dr. Sandip Kumar Patel",
+        title: "AWS Community Builder · Day 2 Keynote Speaker",
+        image: "/CloudPulse 26/sandip-kumar-patel.jpg",
+      },
+    ],
+    organizers: ORGANIZERS_2026,
+    gallery: [],
+    registerLinks: [
+      { label: "Register Now", url: "https://d2y5qjtauelj4g.cloudfront.net/" },
+      {
+        label: "Register on Meetup",
+        url: "https://www.meetup.com/aws-sbg-at-charotar-university-of-science-and-technology/events/317850450/",
+      },
+    ],
+    registrationNote: "Complete registration on both platforms to confirm your participation.",
+    registrationDeadline: "2026-12-23T09:30:00+05:30",
+    contacts: [
+      { name: "Diya Prajapati", phone: "+91 63540 07549" },
+      { name: "Vansh Malani", phone: "+91 94260 67191" },
+    ],
+  },
   {
     slug: "aws-saa-exam-bootcamp",
     title: "AWS Solutions Architect Associate Exam Bootcamp",
@@ -309,6 +407,12 @@ export function splitEvents(events: ClubEvent[] = EVENTS) {
     .filter((e) => !isUpcoming(e) && !isOngoing(e))
     .sort((a, b) => (a.date && b.date ? b.date.localeCompare(a.date) : 0))
   return { upcoming, ongoing, past }
+}
+
+/** Registration buttons for an event: `registerLinks`, else the single `registerUrl`. */
+export function getRegisterLinks(event: Pick<ClubEvent, "registerLinks" | "registerUrl">): RegisterLink[] {
+  if (event.registerLinks?.length) return event.registerLinks
+  return event.registerUrl ? [{ label: "Register now", url: event.registerUrl }] : []
 }
 
 export function getEvent(slug: string) {

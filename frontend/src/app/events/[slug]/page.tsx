@@ -2,8 +2,10 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, ArrowUpRight, CalendarDays, Check, Clock, MapPin, Mic, Sparkles, Tag, Users, Video } from "lucide-react"
-import { EVENTS, formatEventDate, getEvent, isOngoing, isUpcoming, type Speaker } from "@/data/events"
+import { ArrowLeft, ArrowUpRight, CalendarDays, Check, Clock, MapPin, Mic, Phone, Sparkles, Tag, Users, Video } from "lucide-react"
+import { EVENTS, formatEventDate, getEvent, getRegisterLinks, isOngoing, isUpcoming, type Speaker } from "@/data/events"
+import { EventCountdown } from "@/components/ui/EventCountdown"
+import { EventRegistration } from "@/components/ui/EventRegistration"
 
 export const dynamicParams = false
 
@@ -128,12 +130,12 @@ export default async function EventPage(props: EventPageProps) {
       {/* Hero Section */}
       <header className="relative isolate min-h-[70vh] sm:min-h-[78vh] w-full overflow-hidden flex items-end">
         <Image
-          src={event.cover}
-          alt={`${event.title} cover`}
+          src={event.heroImage ?? event.cover}
+          alt={event.heroImage ? "" : `${event.title} cover`}
           fill
           priority
           sizes="100vw"
-          style={{ objectPosition: event.coverPosition }}
+          style={{ objectPosition: event.heroImage ? undefined : event.coverPosition }}
           className="-z-20 object-cover"
         />
         {/* Multilayer gradient fades for smooth blending */}
@@ -153,12 +155,12 @@ export default async function EventPage(props: EventPageProps) {
         </div>
 
         {/* Hero Title & Details */}
-        <div className="relative w-full max-w-6xl mx-auto px-6 sm:px-12 pb-12 sm:pb-16 space-y-5 z-10">
+        <div className="relative w-full max-w-6xl mx-auto px-6 sm:px-12 pt-24 pb-12 sm:pb-16 space-y-5 z-10">
           <div className="flex flex-wrap items-center gap-2.5">
             <span
               className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider shadow-sm ${
                 isActive
-                  ? "bg-[#00e676] text-[#080c14] shadow-[0_0_15px_rgba(0,230,118,0.4)]"
+                  ? "bg-emerald-300/90 text-[#080c14]"
                   : "bg-white/10 text-slate-200 border border-white/15 backdrop-blur-md"
               }`}
             >
@@ -177,6 +179,8 @@ export default async function EventPage(props: EventPageProps) {
           <p className="text-lg sm:text-2xl font-medium bg-gradient-to-r from-emerald-300 via-teal-200 to-emerald-400 bg-clip-text text-transparent max-w-3xl leading-relaxed">
             {event.tagline}
           </p>
+
+          <EventCountdown event={event} />
 
           {/* Quick Info Badges */}
           <div className="flex flex-wrap gap-3 pt-2">
@@ -233,6 +237,34 @@ export default async function EventPage(props: EventPageProps) {
               <div className="grid gap-4 md:grid-cols-2">
                 {event.speakers.map((speaker) => (
                   <SpeakerCard key={speaker.name} speaker={speaker} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Posters (shown in full, not cropped) */}
+          {event.posters && event.posters.length > 0 && (
+            <section className="space-y-6">
+              <SectionHeading icon={Sparkles}>Event posters</SectionHeading>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {event.posters.map((src, i) => (
+                  <a
+                    key={src}
+                    href={src}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Open poster ${i + 1} of ${event.title} in full size`}
+                    className={`group block overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0d121f] transition-all duration-300 hover:border-emerald-500/50 hover:shadow-[0_0_25px_rgba(0,230,118,0.25)] ${focusRing}`}
+                  >
+                    <Image
+                      src={src}
+                      alt={`${event.title} poster ${i + 1}`}
+                      width={1080}
+                      height={1340}
+                      sizes="(min-width: 1024px) 360px, 50vw"
+                      className="h-auto w-full transition-transform duration-500 ease-out group-hover:scale-[1.02] motion-reduce:group-hover:scale-100"
+                    />
+                  </a>
                 ))}
               </div>
             </section>
@@ -307,15 +339,8 @@ export default async function EventPage(props: EventPageProps) {
               </div>
             )}
 
-            {isActive && event.registerUrl ? (
-              <a
-                href={event.registerUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#00e676] font-semibold text-[#080c14] shadow-[0_0_20px_rgba(0,230,118,0.35)] transition-all duration-200 hover:bg-emerald-400 hover:shadow-[0_0_28px_rgba(0,230,118,0.5)] ${focusRing}`}
-              >
-                Register now <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+            {isActive && getRegisterLinks(event).length > 0 ? (
+              <EventRegistration event={event} variant="sidebar" />
             ) : (
               <Link
                 href="/#events"
@@ -325,6 +350,26 @@ export default async function EventPage(props: EventPageProps) {
               </Link>
             )}
           </div>
+
+          {event.contacts && event.contacts.length > 0 && (
+            <div className="rounded-2xl border border-white/[0.08] bg-[#0d1322]/70 p-6 space-y-4 backdrop-blur-md">
+              <h2 className="text-xs font-bold uppercase tracking-[0.25em] text-emerald-300">For queries, contact</h2>
+              <ul className="space-y-3">
+                {event.contacts.map((c) => (
+                  <li key={c.name} className="flex items-center justify-between gap-3 border-b border-white/[0.04] pb-2 last:border-b-0 last:pb-0">
+                    <p className="text-sm font-semibold text-white">{c.name}</p>
+                    <a
+                      href={`tel:${c.phone.replace(/\s+/g, "")}`}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-sm font-medium text-[#00e676] hover:underline ${focusRing}`}
+                    >
+                      <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                      {c.phone}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {event.organizers && event.organizers.length > 0 && (
             <div className="rounded-2xl border border-white/[0.08] bg-[#0d1322]/70 p-6 space-y-4 backdrop-blur-md">
