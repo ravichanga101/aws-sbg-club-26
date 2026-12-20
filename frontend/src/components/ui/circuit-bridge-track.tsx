@@ -3,11 +3,20 @@
 import React, { useEffect, useId, useRef } from "react";
 import { motion, useScroll, useSpring, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { TrainCars, placeTrain, pathSampler, useTrainReady, useNearScreen } from "@/components/ui/CyberTrain";
+import { StationSign } from "@/components/ui/StationSign";
+
+// First guess for the train size; the real size is worked out from the screen in the effect below.
+const TRAIN_SCALE = 1.3;
 
 export type CircuitBridgeVariant =
   | "hero-to-about"
   | "about-to-events"
-  | "meetup-to-teams";
+  | "events-to-meetup"
+  | "meetup-to-teams"
+  | "teams-to-faq"
+  | "faq-to-contact"
+  | "contact-to-footer";
 
 interface CircuitBridgeTrackProps {
   className?: string;
@@ -22,6 +31,14 @@ interface VariantConfig {
   heightClass: string;
   svgWidthClass: string;
   alignClass: string;
+  /** Name on the station sign at the end of the rail. */
+  station: string;
+  /** Short name for phones. */
+  stationShort: string;
+  /** Pushes the sign away from the rail end (px) when the rail curves in behind it. */
+  signOffset?: number;
+  /** Last stop of the whole route: draws a buffer stop at the end. */
+  terminal?: boolean;
 }
 
 const VARIANT_CONFIGS: Record<CircuitBridgeVariant, VariantConfig> = {
@@ -36,6 +53,9 @@ const VARIANT_CONFIGS: Record<CircuitBridgeVariant, VariantConfig> = {
     heightClass: "h-28 sm:h-44 md:h-52",
     svgWidthClass: "w-full max-w-[320px] sm:max-w-[380px] md:max-w-[420px]",
     alignClass: "justify-start",
+    station: "ABOUT STATION",
+    stationShort: "ABOUT",
+    signOffset: 70,
   },
   // Sweeps from About SBG on the left across into the Events cards
   "about-to-events": {
@@ -46,16 +66,65 @@ const VARIANT_CONFIGS: Record<CircuitBridgeVariant, VariantConfig> = {
     heightClass: "h-28 sm:h-36 md:h-40",
     svgWidthClass: "w-full max-w-[480px] sm:max-w-[650px] md:max-w-[750px]",
     alignClass: "justify-start",
+    station: "EVENTS STATION",
+    stationShort: "EVENTS",
   },
-  // Left flank curve from Meetup Cosmic Globe into Community Team
-  "meetup-to-teams": {
-    viewBox: "0 0 600 160",
-    curveD: "M 120 0 C 120 50, 220 40, 240 80 S 140 120, 140 160",
-    startPoint: { x: 120, y: 0 },
-    endPoint: { x: 140, y: 160 },
+  // The rest of the route down the page. Every bridge sweeps left -> right and ends at a station sign.
+  "events-to-meetup": {
+    viewBox: "0 0 800 160",
+    curveD: "M 60 0 C 60 55, 220 45, 280 80 S 500 110, 500 160",
+    startPoint: { x: 60, y: 0 },
+    endPoint: { x: 500, y: 160 },
     heightClass: "h-28 sm:h-36 md:h-40",
-    svgWidthClass: "w-full max-w-[380px] sm:max-w-[480px] md:max-w-[560px]",
+    svgWidthClass: "w-full max-w-[480px] sm:max-w-[650px] md:max-w-[750px]",
     alignClass: "justify-start",
+    station: "MEETUP STATION",
+    stationShort: "MEETUP",
+  },
+  "meetup-to-teams": {
+    viewBox: "0 0 800 160",
+    curveD: "M 120 0 C 120 55, 230 45, 270 80 S 420 110, 420 160",
+    startPoint: { x: 120, y: 0 },
+    endPoint: { x: 420, y: 160 },
+    heightClass: "h-28 sm:h-36 md:h-40",
+    svgWidthClass: "w-full max-w-[480px] sm:max-w-[650px] md:max-w-[750px]",
+    alignClass: "justify-start",
+    station: "TEAM STATION",
+    stationShort: "TEAM",
+  },
+  "teams-to-faq": {
+    viewBox: "0 0 800 160",
+    curveD: "M 40 0 C 40 55, 220 45, 300 80 S 560 110, 560 160",
+    startPoint: { x: 40, y: 0 },
+    endPoint: { x: 560, y: 160 },
+    heightClass: "h-28 sm:h-36 md:h-40",
+    svgWidthClass: "w-full max-w-[480px] sm:max-w-[650px] md:max-w-[750px]",
+    alignClass: "justify-start",
+    station: "FAQ STATION",
+    stationShort: "FAQ",
+  },
+  "faq-to-contact": {
+    viewBox: "0 0 800 160",
+    curveD: "M 180 0 C 180 55, 300 45, 320 80 S 460 110, 460 160",
+    startPoint: { x: 180, y: 0 },
+    endPoint: { x: 460, y: 160 },
+    heightClass: "h-28 sm:h-36 md:h-40",
+    svgWidthClass: "w-full max-w-[480px] sm:max-w-[650px] md:max-w-[750px]",
+    alignClass: "justify-start",
+    station: "CONTACT STATION",
+    stationShort: "CONTACT",
+  },
+  "contact-to-footer": {
+    viewBox: "0 0 800 160",
+    curveD: "M 80 0 C 80 55, 190 45, 220 80 S 360 110, 360 160",
+    startPoint: { x: 80, y: 0 },
+    endPoint: { x: 360, y: 160 },
+    heightClass: "h-28 sm:h-36 md:h-40",
+    svgWidthClass: "w-full max-w-[480px] sm:max-w-[650px] md:max-w-[750px]",
+    alignClass: "justify-start",
+    station: "END OF LINE",
+    stationShort: "END OF LINE",
+    terminal: true,
   },
 };
 
@@ -65,8 +134,16 @@ export function CircuitBridgeTrack({
 }: CircuitBridgeTrackProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const pathRef = useRef<SVGPathElement | null>(null);
-  const trainRef = useRef<SVGGElement | null>(null);
+  const carsRef = useRef<(SVGGElement | null)[]>([]);
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const signRef = useRef<SVGGElement | null>(null);
   const reduceMotion = useReducedMotion();
+  // Only build the SVG (and its train) while the bridge is near the screen. This keeps
+  // the first page load light, even though there are many bridges down the page.
+  const near = useNearScreen(containerRef);
+  const show = variant === "hero-to-about" || near;
+  // The top bridge waits a moment so the first screen paints fast; the others build when near.
+  const trainReady = useTrainReady(variant === "hero-to-about" ? 2500 : 0);
   const rawId = useId();
   const cleanId = rawId.replace(/[^a-zA-Z0-9-_]/g, "");
   const laserGradId = `bridge-laser-${cleanId}`;
@@ -87,36 +164,47 @@ export function CircuitBridgeTrack({
     restDelta: 0.001,
   });
 
-  // Smoothly move the traveling train along the curve with 0 React re-renders
+  // Moves the train along the curve with 0 React re-renders. It also works out how big the SVG
+  // is on screen, so the train and the station sign keep a good size on phones and desktops.
   useEffect(() => {
-    if (reduceMotion || !pathRef.current) return;
+    const svg = svgRef.current;
     const path = pathRef.current;
+    if (!show || !svg || !path) return;
     let len = 0;
     try {
       len = path.getTotalLength();
     } catch {
       return;
     }
-
     if (!len) return;
 
-    return smoothProgress.on("change", (latest) => {
-      if (!trainRef.current) return;
-      const progress = Math.max(0, Math.min(1, latest));
-      const dist = progress * len;
-      const pt = path.getPointAtLength(dist);
-      const lookahead = Math.min(len, dist + 2);
-      const ptAhead = path.getPointAtLength(lookahead);
-      const dx = ptAhead.x - pt.x;
-      const dy = ptAhead.y - pt.y;
-      const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
-
-      trainRef.current.setAttribute(
+    const sample = pathSampler(path, len);
+    let trainScale = TRAIN_SCALE;
+    const place = () => {
+      if (reduceMotion) return;
+      const progress = Math.max(0, Math.min(1, smoothProgress.get()));
+      placeTrain(carsRef.current, progress * len, sample, trainScale);
+    };
+    const measure = () => {
+      const m = svg.getScreenCTM();
+      const unitsPerPx = m && m.a ? 1 / m.a : 1;
+      signRef.current?.setAttribute(
         "transform",
-        `translate(${pt.x}, ${pt.y}) rotate(${angle})`
+        `translate(${config.endPoint.x} ${config.endPoint.y}) scale(${unitsPerPx})`,
       );
-    });
-  }, [smoothProgress, reduceMotion]);
+      trainScale = (window.innerWidth < 768 ? 0.62 : 1.2) * unitsPerPx;
+      place();
+    };
+
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(svg);
+    const off = reduceMotion ? undefined : smoothProgress.on("change", place);
+    return () => {
+      ro.disconnect();
+      off?.();
+    };
+  }, [smoothProgress, reduceMotion, config, show, trainReady]);
 
   return (
     <div
@@ -129,6 +217,7 @@ export function CircuitBridgeTrack({
       aria-hidden="true"
     >
       {/* Aligned within the site's standard max-w-7xl responsive container */}
+      {show && (
       <div
         className={cn(
           "w-full max-w-7xl mx-auto px-5 sm:px-10 lg:px-12 relative h-full flex items-center",
@@ -149,6 +238,7 @@ export function CircuitBridgeTrack({
 
         {/* High-Performance Vector SVG */}
         <svg
+          ref={svgRef}
           className={cn("h-full overflow-visible", config.svgWidthClass)}
           viewBox={config.viewBox}
           fill="none"
@@ -204,12 +294,12 @@ export function CircuitBridgeTrack({
               </>
             )}
 
-            {variant === "meetup-to-teams" && (
+            {variant !== "hero-to-about" && variant !== "about-to-events" && (
               <>
-                <path d="M 120 30 L 60 30 L 30 60" />
-                <path d="M 140 130 L 200 130 L 230 100" />
-                <circle cx="30" cy="60" r="2.5" fill="#070b14" stroke="rgba(0, 230, 118, 0.3)" />
-                <circle cx="230" cy="100" r="2.5" fill="#070b14" stroke="rgba(0, 230, 118, 0.3)" />
+                <path d={`M ${config.startPoint.x} 30 L ${Math.max(10, config.startPoint.x - 60)} 30 L ${Math.max(10, config.startPoint.x - 60) - 24} 56`} />
+                <path d={`M ${config.endPoint.x} 130 L ${config.endPoint.x + 70} 130 L ${config.endPoint.x + 96} 104`} />
+                <circle cx={Math.max(10, config.startPoint.x - 60) - 24} cy="56" r="2.5" fill="#070b14" stroke="rgba(0, 230, 118, 0.3)" />
+                <circle cx={config.endPoint.x + 96} cy="104" r="2.5" fill="#070b14" stroke="rgba(0, 230, 118, 0.3)" />
               </>
             )}
           </g>
@@ -264,101 +354,24 @@ export function CircuitBridgeTrack({
             strokeWidth="1.5"
           />
 
-          {/* 5. Cyber Bullet Train (Aerodynamic Locomotive + Articulated Passenger Carriage) */}
-          {!reduceMotion && (
-            <g
-              ref={trainRef}
-              className="overflow-visible will-change-transform"
-              transform={`translate(${config.startPoint.x}, ${config.startPoint.y}) rotate(90)`}
-            >
-              {/* Conical Headlight Beam projecting forward from the nose */}
-              <polygon points="20,-4 85,-20 85,20 20,4" fill={`url(#${headlightGradId})`} />
-
-              {/* Rear Energy Wake Trails behind the train */}
-              <path
-                d="M -26 -3 L -42 -5 M -26 0 L -48 0 M -26 3 L -42 5"
-                stroke="#00e676"
-                strokeWidth="1.2"
-                strokeOpacity="0.5"
-                strokeDasharray="2 3"
-              />
-
-              {/* ── CAR 2: Trailing Passenger Carriage ── */}
-              <g style={{ filter: "drop-shadow(0 0 5px rgba(0, 230, 118, 0.6))" }}>
-                {/* Carriage Body */}
-                <rect
-                  x="-25"
-                  y="-5.5"
-                  width="17"
-                  height="11"
-                  rx="2"
-                  fill="#060a12"
-                  stroke="#00e676"
-                  strokeWidth="1.2"
-                />
-
-                {/* 3 Glowing Train Passenger Windows */}
-                <rect x="-22" y="-3.5" width="3" height="7" rx="0.5" fill="#00f5d4" opacity="0.85" />
-                <rect x="-17" y="-3.5" width="3" height="7" rx="0.5" fill="#00e676" opacity="0.9" />
-                <rect x="-12" y="-3.5" width="3" height="7" rx="0.5" fill="#00f5d4" opacity="0.85" />
-
-                {/* Undercarriage Maglev Runner Skates */}
-                <rect x="-23" y="5.5" width="13" height="1.5" rx="0.5" fill="#00e676" opacity="0.6" />
-                <rect x="-23" y="-7" width="13" height="1.5" rx="0.5" fill="#00e676" opacity="0.6" />
-              </g>
-
-              {/* ── ARTICULATED JOINT: Accordion Coupler Bellows between cars ── */}
-              <rect
-                x="-8"
-                y="-4"
-                width="4"
-                height="8"
-                rx="0.5"
-                fill="#03070d"
-                stroke="#00e676"
-                strokeWidth="0.8"
-                strokeDasharray="1 1"
-              />
-
-              {/* ── CAR 1: Streamlined Aerodynamic Locomotive Engine ── */}
-              <g style={{ filter: "drop-shadow(0 0 7px rgba(0, 230, 118, 0.85))" }}>
-                {/* Bullet Nose Engine Body */}
-                <path
-                  d="M -4 -6 L 8 -6 L 16 -3.5 L 20 0 L 16 3.5 L 8 6 L -4 6 Z"
-                  fill="#070c16"
-                  stroke="#00e676"
-                  strokeWidth="1.3"
-                  strokeLinejoin="round"
-                />
-
-                {/* Slanted Aerodynamic Driver Cockpit Visor */}
-                <path
-                  d="M 6 -3.5 L 12 -2 L 15 0 L 12 2 L 6 3.5 Z"
-                  fill="#00f5d4"
-                  opacity="0.95"
-                  stroke="#ffffff"
-                  strokeWidth="0.6"
-                />
-
-                {/* High-Intensity Dual LED Headlights */}
-                <circle cx="17.5" cy="-2" r="1.2" fill="#ffffff" />
-                <circle cx="17.5" cy="2" r="1.2" fill="#ffffff" />
-
-                {/* Locomotive Side Vent Grills / Stripes */}
-                <line x1="-1" y1="-3" x2="3" y2="-3" stroke="#00e676" strokeWidth="0.9" />
-                <line x1="-1" y1="3" x2="3" y2="3" stroke="#00e676" strokeWidth="0.9" />
-
-                {/* Roof Pantograph / Aerodynamic Fin */}
-                <line x1="0" y1="-6" x2="4" y2="-7.5" stroke="#00f5d4" strokeWidth="1" strokeLinecap="round" />
-                <line x1="4" y1="-7.5" x2="8" y2="-6" stroke="#00f5d4" strokeWidth="1" strokeLinecap="round" />
-
-                {/* Engine Core Indicator */}
-                <circle cx="1" cy="0" r="1.5" fill="#00e676" />
-              </g>
+          {/* End of the line: red buffer stop */}
+          {config.terminal && (
+            <g transform={`translate(${config.endPoint.x} ${config.endPoint.y})`}>
+              <rect x="-9" y="5" width="18" height="4" rx="1.5" fill="#b3262b" stroke="#d9b24b" strokeWidth="0.6" />
+              <path d="M -5 5 V 0 M 5 5 V 0" stroke="#7d8a93" strokeWidth="1.6" strokeLinecap="round" />
             </g>
+          )}
+
+          {/* Station sign at the end of this bridge */}
+          <StationSign gRef={signRef} x={config.endPoint.x} y={config.endPoint.y} label={config.station} short={config.stationShort} side={1} offset={config.signOffset ?? 0} />
+
+          {/* 5. Cyber Bullet Train (Aerodynamic Locomotive + Articulated Passenger Carriage) */}
+          {!reduceMotion && trainReady && (
+            <TrainCars carsRef={carsRef} headlightId={headlightGradId} start={{ x: config.startPoint.x, y: config.startPoint.y, angle: 90 }} scale={TRAIN_SCALE} />
           )}
         </svg>
       </div>
+      )}
     </div>
   );
 }

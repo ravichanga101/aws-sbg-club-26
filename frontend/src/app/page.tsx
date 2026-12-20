@@ -69,23 +69,38 @@ export default function Home() {
         <AboutSection />
       </section>
 
-      {/* S-Rail Leg 2: About SBG ➔ Events (Desktop only) */}
-      <CircuitBridgeTrack variant="about-to-events" className="hidden md:block" />
+      {/* S-Rail Leg 2: About SBG ➔ Events */}
+      <CircuitBridgeTrack variant="about-to-events" />
 
       {/* 3. EVENTS & WORKSHOPS SECTION */}
       <EventsSection />
 
+      {/* S-Rail Leg 3: Events ➔ Meetup */}
+      <CircuitBridgeTrack variant="events-to-meetup" />
+
       {/* 3.5. MEETUP COMMUNITY HUB SECTION (Features Left-Flank Straight Cyber Rail) */}
       <MeetupSection />
+
+      {/* S-Rail Leg 4: Meetup ➔ Teams */}
+      <CircuitBridgeTrack variant="meetup-to-teams" />
 
       {/* 4. CORE TEAMS SECTION */}
       <TeamSection />
 
+      {/* S-Rail Leg 5: Teams ➔ FAQ */}
+      <CircuitBridgeTrack variant="teams-to-faq" />
+
       {/* 5. FAQ SECTION */}
       <FAQSection />
 
+      {/* S-Rail Leg 6: FAQ ➔ Contact */}
+      <CircuitBridgeTrack variant="faq-to-contact" />
+
       {/* 6. CONTACTS SECTION */}
       <ContactSection />
+
+      {/* S-Rail Leg 7: Contact ➔ Footer (end of the line) */}
+      <CircuitBridgeTrack variant="contact-to-footer" />
 
       {/* 7. FOOTER */}
       <Footer />
