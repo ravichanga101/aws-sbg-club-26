@@ -438,7 +438,25 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
         className="fixed top-0 left-0 w-full flex items-center justify-between px-6 sm:px-12 py-4 bg-transparent z-50 font-[var(--font-space-grotesk)] pointer-events-none"
         aria-label="Main navigation header"
       >
-        {/* Left Side: Clean Brand Card with Official Square Logo */}
+        {/* Left Side: CHARUSAT logo (not clickable) + AWS SBG brand card */}
+        <div className="flex items-center gap-2 sm:gap-3">
+        <div
+          className={cn(
+            "flex items-center p-1.5 sm:p-2.5 rounded-2xl bg-white/[0.04] backdrop-blur-md border border-white/10 select-none shadow-[0_4px_20px_rgba(0,0,0,0.4)] transition-all duration-300 ease-out",
+            logoVisible ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-14"
+          )}
+        >
+          <div className="w-10 h-10 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-[10px] sm:rounded-[14px] overflow-hidden flex-shrink-0 border border-white/[0.12] shadow-sm">
+            <Image
+              src="/branding/charusat-emblem.png"
+              alt="CHARUSAT logo"
+              width={64}
+              height={64}
+              className="object-cover w-full h-full"
+              priority
+            />
+          </div>
+        </div>
         <a
           href="#home"
           onClick={(e) => handleSmoothNavigation(e, '#home')}
@@ -467,11 +485,12 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
             <span className="text-[10px] sm:text-[13px] md:text-[14px] font-bold tracking-[0.03em] text-[#F5F5F5] uppercase leading-tight">
               AWS Student Builder Group
             </span>
-            <span className="text-[9px] sm:text-[11.5px] text-[#00e676] font-semibold tracking-wide leading-tight mt-0.5 sm:mt-1">
+            <span className="hidden sm:block text-[9px] sm:text-[11.5px] text-[#00e676] font-semibold tracking-wide leading-tight mt-0.5 sm:mt-1">
               CHARUSAT University
             </span>
           </div>
         </a>
+        </div>
 
         {/* Right Side: Menu Toggle Button */}
         <button
