@@ -6,8 +6,11 @@ import { FaMeetup } from "react-icons/fa6";
 import { IconArrowUpRight } from "@tabler/icons-react";
 
 import { DotPattern } from "@/components/ui/dot-pattern";
-import { LightRays } from "@/components/ui/light-rays";
+import dynamic from "next/dynamic";
+import { LazyOnView } from "@/components/ui/LazyOnView";
 import { MeetupStraightRail } from "@/components/ui/meetup-straight-rail";
+
+const LightRays = dynamic(() => import("@/components/ui/light-rays").then((m) => m.LightRays), { ssr: false });
 
 export function MeetupSection() {
   const reduceMotion = useReducedMotion();
@@ -33,6 +36,7 @@ export function MeetupSection() {
 
       {/* ── 1. Angled Spotlight Light Rays from Top-Left over the Cosmic Globe (Desktop only) ── */}
       <div className="hidden md:block absolute inset-0 z-0 pointer-events-none overflow-hidden opacity-40">
+        <LazyOnView desktopOnly skipIfReducedMotion className="h-full w-full">
         <LightRays
           raysOrigin="top-left"
           raysColor="#ffffff"
@@ -48,6 +52,7 @@ export function MeetupSection() {
           saturation={1}
           className="w-full h-full"
         />
+        </LazyOnView>
       </div>
 
       {/* ── 2. Subtle Cyber Dot Matrix Background with Radial Fade ── */}
@@ -64,7 +69,7 @@ export function MeetupSection() {
 
       {/* ── 3. Ambient Deep-Space Emerald Nebula Glow ── */}
       <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center">
-        <div className="w-[600px] h-[350px] rounded-full bg-emerald-500/[0.04] blur-[150px] -translate-x-24" />
+        <div className="hidden md:block w-[600px] h-[350px] rounded-full bg-emerald-500/[0.04] blur-[150px] -translate-x-24" />
       </div>
 
       <div className="relative z-10 w-full max-w-5xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-16">

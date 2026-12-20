@@ -2,7 +2,6 @@
 
 import React from "react"
 import Image from "next/image"
-import { AWSOrbitingCircles } from "@/components/ui/aws-orbiting-circles"
 import { Ripple } from "@/components/ui/ripple"
 import {
   Accordion,
@@ -10,7 +9,14 @@ import {
   AccordionButton,
   AccordionPanel,
 } from "@/components/animate-ui/components/headless/accordion"
-import { LightRays } from "@/components/ui/light-rays"
+import dynamic from "next/dynamic"
+import { LazyOnView } from "@/components/ui/LazyOnView"
+
+const LightRays = dynamic(() => import("@/components/ui/light-rays").then((m) => m.LightRays), { ssr: false })
+const AWSOrbitingCircles = dynamic(
+  () => import("@/components/ui/aws-orbiting-circles").then((m) => m.AWSOrbitingCircles),
+  { ssr: false },
+)
 
 const awsServiceSlugs = [
   // Ring 1 (5) - Core AWS Compute
@@ -95,6 +101,7 @@ export function FAQSection() {
 
       {/* Light Rays Background (Top-Center God Rays - Desktop only) */}
       <div className="hidden md:block absolute inset-0 z-0 pointer-events-none overflow-hidden opacity-65">
+        <LazyOnView desktopOnly skipIfReducedMotion className="h-full w-full">
         <LightRays
           raysOrigin="top-center"
           raysColor="#ffffff"
@@ -110,6 +117,7 @@ export function FAQSection() {
           saturation={1}
           className="w-full h-full"
         />
+        </LazyOnView>
       </div>
 
       <div className="text-center mb-16 space-y-3 relative z-10">
@@ -147,7 +155,9 @@ export function FAQSection() {
 
             {/* Orbiting Circles */}
             <div className="scale-[0.85] sm:scale-100 w-full flex items-center justify-center relative z-20">
-              <AWSOrbitingCircles iconSlugs={awsServiceSlugs} />
+              <LazyOnView className="h-[500px] w-full">
+                <AWSOrbitingCircles iconSlugs={awsServiceSlugs} />
+              </LazyOnView>
             </div>
 
           </div>

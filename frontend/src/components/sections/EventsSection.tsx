@@ -302,8 +302,8 @@ export function EventsSection() {
 
       {/* Subtle radial glow background */}
       <div className="pointer-events-none absolute inset-0 z-0">
-        <div className="absolute left-1/2 top-16 -translate-x-1/2 w-[700px] h-[380px] rounded-full bg-emerald-500/[0.04] blur-[140px]" />
-        <div className="absolute left-0 bottom-1/4 w-[380px] h-[380px] rounded-full bg-teal-500/[0.03] blur-[120px]" />
+        <div className="hidden md:block absolute left-1/2 top-16 -translate-x-1/2 w-[700px] h-[380px] rounded-full bg-emerald-500/[0.04] blur-[140px]" />
+        <div className="hidden md:block absolute left-0 bottom-1/4 w-[380px] h-[380px] rounded-full bg-teal-500/[0.03] blur-[120px]" />
       </div>
 
       {/* Section header (Left-aligned title + Right-aligned paragraph like TeamSection) */}
