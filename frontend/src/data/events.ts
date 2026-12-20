@@ -31,7 +31,7 @@ export type RegisterLink = {
 
 export type Contact = {
   name: string
-  /** Shown as written, e.g. "+91 63540 07549". The tel: link is derived from it. */
+  /** Shown as written, e.g. "+91 98765 43210". The tel: link is derived from it. */
   phone: string
 }
 
@@ -155,10 +155,6 @@ export const EVENTS: ClubEvent[] = [
     ],
     registrationNote: "Complete registration on both platforms to confirm your participation.",
     registrationDeadline: "2026-12-23T09:30:00+05:30",
-    contacts: [
-      { name: "Diya Prajapati", phone: "+91 63540 07549" },
-      { name: "Vansh Malani", phone: "+91 94260 67191" },
-    ],
   },
   {
     slug: "aws-saa-exam-bootcamp",

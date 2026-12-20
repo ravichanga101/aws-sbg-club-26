@@ -473,11 +473,11 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
           </div>
         </a>
 
-        {/* Right Side: Navbar Toggle Button */}
+        {/* Right Side: Menu Toggle Button */}
         <button
           ref={toggleBtnRef}
           className="pointer-events-auto relative inline-flex items-center justify-center gap-2.5 w-11 h-11 sm:w-auto sm:h-auto sm:px-5 sm:py-2.5 rounded-xl sm:rounded-full bg-[#0e1526]/90 hover:bg-[#141b2d] border border-white/20 backdrop-blur-xl cursor-pointer font-bold text-xs uppercase tracking-wider transition-all shadow-[0_4px_20px_rgba(0,0,0,0.5)] text-white active:scale-95 touch-manipulation hover:border-emerald-500/50"
-          aria-label={open ? 'Close navbar' : 'Open navbar'}
+          aria-label={open ? 'Close menu' : 'Open menu'}
           aria-expanded={open}
           aria-controls="staggered-menu-panel"
           onClick={toggleMenu}
@@ -507,7 +507,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
 
           {/* Label Text */}
           <span className="hidden sm:inline font-bold text-xs uppercase tracking-wider text-white select-none">
-            {open ? 'CLOSE' : 'NAVBAR'}
+            {open ? 'CLOSE' : 'MENU'}
           </span>
 
           <span
