@@ -49,8 +49,7 @@ export function EventRegistration({ event, variant }: Props) {
         ? "flex min-h-11 w-full items-center justify-center gap-2 rounded-full font-semibold transition-all duration-200"
         : "inline-flex min-h-11 items-center gap-2 rounded-full px-6 font-semibold transition-colors duration-200"
     const tone = primary
-      ? "bg-[#00e676] text-[#080c14] hover:bg-emerald-400" +
-        (variant === "sidebar" ? " shadow-[0_0_20px_rgba(0,230,118,0.35)] hover:shadow-[0_0_28px_rgba(0,230,118,0.5)]" : "")
+      ? "bg-emerald-300/90 text-[#080c14] hover:bg-emerald-300"
       : "border border-emerald-500/40 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20"
     return (
       <a

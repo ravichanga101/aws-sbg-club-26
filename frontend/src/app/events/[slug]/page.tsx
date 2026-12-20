@@ -155,12 +155,12 @@ export default async function EventPage(props: EventPageProps) {
         </div>
 
         {/* Hero Title & Details */}
-        <div className="relative w-full max-w-6xl mx-auto px-6 sm:px-12 pb-12 sm:pb-16 space-y-5 z-10">
+        <div className="relative w-full max-w-6xl mx-auto px-6 sm:px-12 pt-24 pb-12 sm:pb-16 space-y-5 z-10">
           <div className="flex flex-wrap items-center gap-2.5">
             <span
               className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider shadow-sm ${
                 isActive
-                  ? "bg-[#00e676] text-[#080c14] shadow-[0_0_15px_rgba(0,230,118,0.4)]"
+                  ? "bg-emerald-300/90 text-[#080c14]"
                   : "bg-white/10 text-slate-200 border border-white/15 backdrop-blur-md"
               }`}
             >

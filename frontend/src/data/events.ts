@@ -96,7 +96,7 @@ export const EVENTS: ClubEvent[] = [
     startDate: "2026-12-29",
     date: "2026-12-30",
     dateLabel: "29 – 30 Dec 2026 (2 days)",
-    time: "9:30 AM onwards · Day 1: Cloud Project Showcase · Day 2: Keynote + Technical Seminar",
+    time: "9:30 AM onwards (both days)",
     eventStart: "2026-12-29T09:30:00+05:30",
     mode: "In-person",
     venue: "CHARUSAT, Changa, Gujarat",
@@ -136,16 +136,18 @@ export const EVENTS: ClubEvent[] = [
       {
         name: "Ashwin Sharma",
         title: "AWS Community Builder · Day 1 Evaluation Panel",
+        image: "/CloudPulse 26/ashwin-sharma.jpg",
       },
       {
         name: "Dr. Sandip Kumar Patel",
         title: "AWS Community Builder · Day 2 Keynote Speaker",
+        image: "/CloudPulse 26/sandip-kumar-patel.jpg",
       },
     ],
     organizers: ORGANIZERS_2026,
     gallery: [],
     registerLinks: [
-      { label: "Register (Form)", url: "https://d2y5qjtauelj4g.cloudfront.net/" },
+      { label: "Register Now", url: "https://d2y5qjtauelj4g.cloudfront.net/" },
       {
         label: "Register on Meetup",
         url: "https://www.meetup.com/aws-sbg-at-charotar-university-of-science-and-technology/events/317850450/",
