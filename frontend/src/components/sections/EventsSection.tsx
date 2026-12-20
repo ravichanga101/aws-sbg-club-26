@@ -8,6 +8,8 @@ import { ArrowUpRight, CalendarClock, CalendarDays, MapPin, Video } from "lucide
 import { MotionCarousel } from "@/components/animate-ui/components/community/motion-carousel"
 import { formatEventDate, isOngoing, splitEvents, type ClubEvent } from "@/data/events"
 import { Highlight } from "@/components/ui/hero-highlight"
+import { EventCountdown } from "@/components/ui/EventCountdown"
+import { EventRegistration } from "@/components/ui/EventRegistration"
 import { cn } from "@/lib/utils"
 
 type Filter = "upcoming" | "ongoing" | "past"
@@ -146,18 +148,9 @@ function FeaturedEventCard({ event }: { event: ClubEvent }) {
           </div>
           <EventMeta event={event} />
           <p className="text-slate-400 leading-relaxed">{event.description[0]}</p>
+          <EventCountdown event={event} compact />
           <div className="flex flex-wrap gap-3 pt-1">
-            {event.registerUrl && (
-              <a
-                href={event.registerUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`inline-flex min-h-11 items-center gap-2 rounded-full bg-[#00e676] px-6 font-semibold text-[#0b0f19] transition-colors duration-200 hover:bg-emerald-400 ${focusRing}`}
-              >
-                Register now
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-            )}
+            <EventRegistration event={event} variant="card" />
             <Link
               href={`/events/${event.slug}`}
               className={`inline-flex min-h-11 items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.03] px-6 font-semibold text-white transition-colors duration-200 hover:border-emerald-500/40 hover:text-[#00e676] ${focusRing}`}

@@ -16,7 +16,8 @@ export function FloatingEventToast({ customEvent }: FloatingEventToastProps) {
 
   // Retrieve ongoing or upcoming event from data; if none exists, do not show any toast
   const { ongoing, upcoming } = splitEvents();
-  const event = customEvent || ongoing[0] || upcoming[0] || null;
+  const featured = [...ongoing, ...upcoming].find((e) => e.featured);
+  const event = customEvent || featured || ongoing[0] || upcoming[0] || null;
 
   useEffect(() => {
     if (!event) return;
