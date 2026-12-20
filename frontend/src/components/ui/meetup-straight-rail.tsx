@@ -3,6 +3,9 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import { motion, useScroll, useSpring, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { TrainCars, placeTrain, verticalSampler, useNearScreen } from "@/components/ui/CyberTrain";
+
+const TRAIN_SCALE = 1.3;
 
 interface MeetupStraightRailProps {
   className?: string;
@@ -10,9 +13,11 @@ interface MeetupStraightRailProps {
 
 export function MeetupStraightRail({ className }: MeetupStraightRailProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const trainRef = useRef<SVGGElement | null>(null);
+  const carsRef = useRef<(SVGGElement | null)[]>([]);
   const [trackHeight, setTrackHeight] = useState(650);
   const reduceMotion = useReducedMotion();
+  // Build the train only while this rail is near the screen (keeps the first page load light).
+  const near = useNearScreen(containerRef);
   const rawId = useId();
   const cleanId = rawId.replace(/[^a-zA-Z0-9-_]/g, "");
   const laserGradId = `meetup-rail-laser-${cleanId}`;
@@ -55,15 +60,14 @@ export function MeetupStraightRail({ className }: MeetupStraightRailProps) {
   useEffect(() => {
     if (reduceMotion) return;
 
-    return smoothProgress.on("change", (latest) => {
-      if (!trainRef.current) return;
-      const progress = Math.max(0, Math.min(1, latest));
-      const ptY = startY + progress * totalTravel;
-
-      // Rotate 90 deg = pointing straight down in the direction of motion
-      trainRef.current.setAttribute("transform", `translate(20, ${ptY}) rotate(90)`);
-    });
-  }, [smoothProgress, reduceMotion, totalTravel, startY]);
+    const sample = verticalSampler(20, startY);
+    const place = () => {
+      const progress = Math.max(0, Math.min(1, smoothProgress.get()));
+      placeTrain(carsRef.current, progress * totalTravel, sample, TRAIN_SCALE);
+    };
+    place();
+    return smoothProgress.on("change", place);
+  }, [smoothProgress, reduceMotion, totalTravel, startY, near]);
 
   return (
     <div
@@ -176,95 +180,8 @@ export function MeetupStraightRail({ className }: MeetupStraightRailProps) {
         </text>
 
         {/* ── 4. Cyber Bullet Train (Pointing straight down) ── */}
-        {!reduceMotion && (
-          <g
-            ref={trainRef}
-            className="overflow-visible will-change-transform"
-            transform="translate(20, 16) rotate(90)"
-          >
-            {/* Forward Headlight Beam illuminating track ahead */}
-            <polygon points="20,-4 85,-20 85,20 20,4" fill={`url(#${headlightGradId})`} />
-
-            {/* Rear Trailing Energy Wake */}
-            <path
-              d="M -26 -3 L -42 -5 M -26 0 L -48 0 M -26 3 L -42 5"
-              stroke="#00e676"
-              strokeWidth="1.2"
-              strokeOpacity="0.5"
-              strokeDasharray="2 3"
-            />
-
-            {/* ── CAR 2: Trailing Passenger Carriage ── */}
-            <g style={{ filter: "drop-shadow(0 0 5px rgba(0, 230, 118, 0.6))" }}>
-              <rect
-                x="-25"
-                y="-5.5"
-                width="17"
-                height="11"
-                rx="2"
-                fill="#060a12"
-                stroke="#00e676"
-                strokeWidth="1.2"
-              />
-              {/* 3 Glowing Passenger Windows */}
-              <rect x="-22" y="-3.5" width="3" height="7" rx="0.5" fill="#00f5d4" opacity="0.85" />
-              <rect x="-17" y="-3.5" width="3" height="7" rx="0.5" fill="#00e676" opacity="0.9" />
-              <rect x="-12" y="-3.5" width="3" height="7" rx="0.5" fill="#00f5d4" opacity="0.85" />
-
-              {/* Maglev Skates */}
-              <rect x="-23" y="5.5" width="13" height="1.5" rx="0.5" fill="#00e676" opacity="0.6" />
-              <rect x="-23" y="-7" width="13" height="1.5" rx="0.5" fill="#00e676" opacity="0.6" />
-            </g>
-
-            {/* ── ARTICULATED JOINT: Accordion Coupler Bellows ── */}
-            <rect
-              x="-8"
-              y="-4"
-              width="4"
-              height="8"
-              rx="0.5"
-              fill="#03070d"
-              stroke="#00e676"
-              strokeWidth="0.8"
-              strokeDasharray="1 1"
-            />
-
-            {/* ── CAR 1: Aerodynamic Locomotive Engine ── */}
-            <g style={{ filter: "drop-shadow(0 0 7px rgba(0, 230, 118, 0.85))" }}>
-              {/* Bullet Nose Engine Body */}
-              <path
-                d="M -4 -6 L 8 -6 L 16 -3.5 L 20 0 L 16 3.5 L 8 6 L -4 6 Z"
-                fill="#070c16"
-                stroke="#00e676"
-                strokeWidth="1.3"
-                strokeLinejoin="round"
-              />
-
-              {/* Slanted Aerodynamic Driver Cockpit Visor */}
-              <path
-                d="M 6 -3.5 L 12 -2 L 15 0 L 12 2 L 6 3.5 Z"
-                fill="#00f5d4"
-                opacity="0.95"
-                stroke="#ffffff"
-                strokeWidth="0.6"
-              />
-
-              {/* Dual Headlights */}
-              <circle cx="17.5" cy="-2" r="1.2" fill="#ffffff" />
-              <circle cx="17.5" cy="2" r="1.2" fill="#ffffff" />
-
-              {/* Locomotive Side Stripes */}
-              <line x1="-1" y1="-3" x2="3" y2="-3" stroke="#00e676" strokeWidth="0.9" />
-              <line x1="-1" y1="3" x2="3" y2="3" stroke="#00e676" strokeWidth="0.9" />
-
-              {/* Roof Pantograph */}
-              <line x1="0" y1="-6" x2="4" y2="-7.5" stroke="#00f5d4" strokeWidth="1" strokeLinecap="round" />
-              <line x1="4" y1="-7.5" x2="8" y2="-6" stroke="#00f5d4" strokeWidth="1" strokeLinecap="round" />
-
-              {/* Engine Core Indicator */}
-              <circle cx="1" cy="0" r="1.5" fill="#00e676" />
-            </g>
-          </g>
+        {!reduceMotion && near && (
+          <TrainCars carsRef={carsRef} headlightId={headlightGradId} start={{ x: 20, y: 20, angle: 90 }} scale={TRAIN_SCALE} />
         )}
       </svg>
     </div>

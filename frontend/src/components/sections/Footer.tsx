@@ -80,6 +80,7 @@ export function Footer() {
             
             {/* ── Brand Col (Large, clear logo with Glassmorphism Card) ── */}
             <div className="md:col-span-6 space-y-5">
+              <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-stretch">
               <Link href="/" className="inline-block group">
                 <div className="relative p-4 rounded-3xl bg-gradient-to-br from-white/[0.08] via-white/[0.03] to-white/[0.01] border border-white/15 hover:border-emerald-500/40 hover:bg-white/[0.08] transition-all duration-300 w-fit backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.6)]">
                   <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-emerald-500/[0.06] to-transparent pointer-events-none" />
@@ -93,6 +94,17 @@ export function Footer() {
                   />
                 </div>
               </Link>
+              {/* CHARUSAT official logo (not clickable), on a light card so the blue wordmark stays readable */}
+              <div className="flex items-center justify-center p-4 rounded-3xl bg-[#F4F7F5] border border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.6)]">
+                <Image
+                  src="/branding/charusat-logo.png"
+                  alt="CHARUSAT — Charotar University of Science and Technology"
+                  width={260}
+                  height={47}
+                  className="h-auto w-[200px] sm:w-[240px]"
+                />
+              </div>
+              </div>
               <p className="text-xs sm:text-sm text-slate-400 max-w-md leading-relaxed font-sans">
                 Official AWS Student Builder Group at Charotar University of Science and Technology (CHARUSAT). Fostering cloud learning, architecture best practices, and hands-on developer workshops.
               </p>

@@ -3,6 +3,10 @@
 import React, { useEffect, useId, useRef } from "react";
 import { motion, useScroll, useSpring, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { TrainCars, placeTrain, pathSampler, verticalSampler, useTrainReady } from "@/components/ui/CyberTrain";
+import { StationSign } from "@/components/ui/StationSign";
+
+const TRAIN_SCALE = 0.7;
 
 export type MobileCircuitVariant = "hero-to-about" | "about-to-events";
 
@@ -17,8 +21,10 @@ export function MobileCircuitRail({
 }: MobileCircuitRailProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const pathRef = useRef<SVGPathElement | null>(null);
-  const trainRef = useRef<SVGGElement | null>(null);
+  const carsRef = useRef<(SVGGElement | null)[]>([]);
   const reduceMotion = useReducedMotion();
+  // Build the train a moment after the page starts, so the first screen paints fast.
+  const trainReady = useTrainReady(2500);
   const rawId = useId();
   const cleanId = rawId.replace(/[^a-zA-Z0-9-_]/g, "");
   const laserGradId = `mob-laser-${cleanId}`;
@@ -43,12 +49,10 @@ export function MobileCircuitRail({
 
     if (variant === "hero-to-about") {
       // Straight vertical line along right flank (from y=14 to y=166, length = 152)
-      return smoothProgress.on("change", (latest) => {
-        if (!trainRef.current) return;
-        const progress = Math.max(0, Math.min(1, latest));
-        const ptY = 14 + progress * 152;
-        trainRef.current.setAttribute("transform", `translate(20, ${ptY}) rotate(90)`);
-      });
+      const sample = verticalSampler(20, 14);
+      const place = () => placeTrain(carsRef.current, Math.max(0, Math.min(1, smoothProgress.get())) * 152, sample, TRAIN_SCALE);
+      place();
+      return smoothProgress.on("change", place);
     } else {
       // Curved connector for about-to-events
       const path = pathRef.current;
@@ -61,24 +65,12 @@ export function MobileCircuitRail({
       }
       if (!len) return;
 
-      return smoothProgress.on("change", (latest) => {
-        if (!trainRef.current) return;
-        const progress = Math.max(0, Math.min(1, latest));
-        const dist = progress * len;
-        const pt = path.getPointAtLength(dist);
-        const lookahead = Math.min(len, dist + 2);
-        const ptAhead = path.getPointAtLength(lookahead);
-        const dx = ptAhead.x - pt.x;
-        const dy = ptAhead.y - pt.y;
-        const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
-
-        trainRef.current.setAttribute(
-          "transform",
-          `translate(${pt.x}, ${pt.y}) rotate(${angle})`
-        );
-      });
+      const sample = pathSampler(path, len);
+      const place = () => placeTrain(carsRef.current, Math.max(0, Math.min(1, smoothProgress.get())) * len, sample, TRAIN_SCALE);
+      place();
+      return smoothProgress.on("change", place);
     }
-  }, [smoothProgress, reduceMotion, variant]);
+  }, [smoothProgress, reduceMotion, variant, trainReady]);
 
   // ══════════════════════════════════════════════════════════════════════════════
   // VARIANT 1: HERO ➔ ABOUT (Right Side Straight Vertical Line matching photo 1)
@@ -174,74 +166,11 @@ export function MobileCircuitRail({
             <circle cx="20" cy="166" r="3.5" fill="#0b0f19" stroke="#00e676" strokeWidth="1.5" />
             <circle cx="20" cy="166" r="1.8" fill="#00e676" />
 
+            <StationSign x={20} y={166} label="ABOUT STATION" short="ABOUT" side={-1} />
+
             {/* Cyber Bullet Train (Traveling straight down) */}
-            {!reduceMotion && (
-              <g
-                ref={trainRef}
-                className="overflow-visible will-change-transform"
-                transform="translate(20, 14) rotate(90)"
-              >
-                {/* Forward Headlight Beam */}
-                <polygon points="14,-2.5 55,-12 55,12 14,2.5" fill={`url(#${headlightGradId})`} />
-
-                {/* Rear Energy Wake */}
-                <path
-                  d="M -18 -2 L -28 -3 M -18 0 L -32 0 M -18 2 L -28 3"
-                  stroke="#00e676"
-                  strokeWidth="1"
-                  strokeOpacity="0.5"
-                  strokeDasharray="1.5 2"
-                />
-
-                {/* CAR 2: Passenger Carriage */}
-                <g style={{ filter: "drop-shadow(0 0 4px rgba(0, 230, 118, 0.6))" }}>
-                  <rect
-                    x="-17"
-                    y="-4"
-                    width="12"
-                    height="8"
-                    rx="1.5"
-                    fill="#060a12"
-                    stroke="#00e676"
-                    strokeWidth="1"
-                  />
-                  <rect x="-15" y="-2.5" width="2" height="5" rx="0.4" fill="#00f5d4" opacity="0.9" />
-                  <rect x="-10.5" y="-2.5" width="2" height="5" rx="0.4" fill="#00e676" opacity="0.9" />
-                </g>
-
-                {/* ARTICULATED JOINT */}
-                <rect
-                  x="-5"
-                  y="-3"
-                  width="2.5"
-                  height="6"
-                  rx="0.4"
-                  fill="#03070d"
-                  stroke="#00e676"
-                  strokeWidth="0.6"
-                />
-
-                {/* CAR 1: Locomotive Engine */}
-                <g style={{ filter: "drop-shadow(0 0 5px rgba(0, 230, 118, 0.85))" }}>
-                  <path
-                    d="M -2.5 -4.5 L 6 -4.5 L 11 -2.5 L 14 0 L 11 2.5 L 6 4.5 L -2.5 4.5 Z"
-                    fill="#070c16"
-                    stroke="#00e676"
-                    strokeWidth="1.1"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M 5 -2.5 L 9 -1.5 L 11 0 L 9 1.5 L 5 2.5 Z"
-                    fill="#00f5d4"
-                    opacity="0.95"
-                    stroke="#ffffff"
-                    strokeWidth="0.5"
-                  />
-                  <circle cx="12" cy="-1.5" r="0.9" fill="#ffffff" />
-                  <circle cx="12" cy="1.5" r="0.9" fill="#ffffff" />
-                  <circle cx="1.5" cy="0" r="1.1" fill="#00e676" />
-                </g>
-              </g>
+            {!reduceMotion && trainReady && (
+              <TrainCars carsRef={carsRef} headlightId={headlightGradId} start={{ x: 20, y: 14, angle: 90 }} scale={TRAIN_SCALE} />
             )}
           </svg>
         </div>
@@ -335,46 +264,8 @@ export function MobileCircuitRail({
           <circle cx={endPoint.x} cy={endPoint.y} r="3" fill="#0b0f19" stroke="#00e676" strokeWidth="1.5" />
 
           {/* Mobile Cyber Bullet Train */}
-          {!reduceMotion && (
-            <g
-              ref={trainRef}
-              className="overflow-visible will-change-transform"
-              transform={`translate(${startPoint.x}, ${startPoint.y}) rotate(90)`}
-            >
-              <polygon points="14,-2.5 55,-12 55,12 14,2.5" fill={`url(#${headlightGradId})`} />
-              <path
-                d="M -18 -2 L -28 -3 M -18 0 L -32 0 M -18 2 L -28 3"
-                stroke="#00e676"
-                strokeWidth="1"
-                strokeOpacity="0.5"
-                strokeDasharray="1.5 2"
-              />
-              <g style={{ filter: "drop-shadow(0 0 4px rgba(0, 230, 118, 0.6))" }}>
-                <rect x="-17" y="-4" width="12" height="8" rx="1.5" fill="#060a12" stroke="#00e676" strokeWidth="1" />
-                <rect x="-15" y="-2.5" width="2" height="5" rx="0.4" fill="#00f5d4" opacity="0.9" />
-                <rect x="-10.5" y="-2.5" width="2" height="5" rx="0.4" fill="#00e676" opacity="0.9" />
-              </g>
-              <rect x="-5" y="-3" width="2.5" height="6" rx="0.4" fill="#03070d" stroke="#00e676" strokeWidth="0.6" />
-              <g style={{ filter: "drop-shadow(0 0 5px rgba(0, 230, 118, 0.85))" }}>
-                <path
-                  d="M -2.5 -4.5 L 6 -4.5 L 11 -2.5 L 14 0 L 11 2.5 L 6 4.5 L -2.5 4.5 Z"
-                  fill="#070c16"
-                  stroke="#00e676"
-                  strokeWidth="1.1"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M 5 -2.5 L 9 -1.5 L 11 0 L 9 1.5 L 5 2.5 Z"
-                  fill="#00f5d4"
-                  opacity="0.95"
-                  stroke="#ffffff"
-                  strokeWidth="0.5"
-                />
-                <circle cx="12" cy="-1.5" r="0.9" fill="#ffffff" />
-                <circle cx="12" cy="1.5" r="0.9" fill="#ffffff" />
-                <circle cx="1.5" cy="0" r="1.1" fill="#00e676" />
-              </g>
-            </g>
+          {!reduceMotion && trainReady && (
+            <TrainCars carsRef={carsRef} headlightId={headlightGradId} start={{ x: startPoint.x, y: startPoint.y, angle: 90 }} scale={TRAIN_SCALE} />
           )}
         </svg>
       </div>
